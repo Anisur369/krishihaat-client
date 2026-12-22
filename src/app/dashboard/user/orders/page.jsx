@@ -22,6 +22,7 @@ import {
 
 const STATUS_FILTERS = [
   { value: "all", label: "All" },
+  { value: "pending", label: "Pending" },
   { value: "confirmed", label: "Confirmed" },
   { value: "dispatched", label: "Dispatched" },
   { value: "delivered", label: "Delivered" },
@@ -236,7 +237,19 @@ export default function UserOrdersPage() {
                         />
                       </td>
                       <td className="px-4 py-3">
-                        <PaymentBadge status={order.paymentStatus} />
+                        <div className="flex flex-col items-start gap-1.5">
+                          <PaymentBadge status={order.paymentStatus} />
+                          {String(
+                            order.paymentStatus || "unpaid"
+                          ).toLowerCase() === "unpaid" && (
+                            <Link
+                              href={`/payment/${order._id}`}
+                              className="text-xs font-semibold text-emerald-700 hover:underline"
+                            >
+                              Pay Now →
+                            </Link>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
@@ -286,6 +299,16 @@ export default function UserOrdersPage() {
                     styles={ORDER_STATUS_STYLES}
                   />
                   <PaymentBadge status={order.paymentStatus} />
+                  {String(
+                    order.paymentStatus || "unpaid"
+                  ).toLowerCase() === "unpaid" && (
+                    <Link
+                      href={`/payment/${order._id}`}
+                      className="text-xs font-semibold text-emerald-700 hover:underline"
+                    >
+                      Pay Now →
+                    </Link>
+                  )}
                   <Link
                     href={
                       order.batchId ? `/batches/${order.batchId}` : "/batches"

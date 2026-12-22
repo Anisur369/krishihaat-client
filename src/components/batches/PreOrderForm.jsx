@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { AlertCircle, Loader2, ShoppingBasket } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { AlertCircle, CheckCircle2, Loader2, ShoppingBasket } from "lucide-react";
 import Swal from "sweetalert2";
 import { useSession } from "@/lib/auth-client";
 import { API_BASE } from "@/lib/api";
@@ -14,6 +14,7 @@ export default function PreOrderForm({ batch }) {
   const { data, isPending } = useSession();
   const user = data?.user;
   const pathname = usePathname();
+  const router = useRouter();
 
   const [formOpen, setFormOpen] = useState(false);
   const [phone, setPhone] = useState("");
@@ -105,23 +106,23 @@ export default function PreOrderForm({ batch }) {
       if (!res.ok) {
         throw new Error(payload?.message || "Failed to place your pre-order.");
       }
-      if (!payload?.GatewayPageURL) {
-        throw new Error(
-          payload?.message || "Payment gateway did not return a redirect URL."
-        );
+      const orderId = payload?.orderId;
+      if (!orderId) {
+        throw new Error("Order was saved but no order id was returned.");
       }
 
       await Swal.fire({
         toast: true,
         position: "top-end",
         icon: "success",
-        title: "Pre-order placed — redirecting to payment...",
+        title: "Order confirmed — proceeding to payment...",
         showConfirmButton: false,
-        timer: 1400,
+        timer: 1200,
         timerProgressBar: true,
       });
 
-      window.location.assign(payload.GatewayPageURL);
+      router.push(`/payment/${orderId}`);
+      router.refresh();
     } catch (err) {
       showError(err?.message || "Something went wrong. Please try again.");
       setSubmitting(false);
@@ -332,12 +333,12 @@ export default function PreOrderForm({ batch }) {
           {submitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Starting payment...
+              Confirming order...
             </>
           ) : (
             <>
-              <ShoppingBasket className="h-4 w-4" />
-              Continue to Payment
+              <CheckCircle2 className="h-4 w-4" />
+              Confirm Order
             </>
           )}
         </button>

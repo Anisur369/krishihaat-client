@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import {
   ArrowLeft,
   Calendar,
@@ -14,6 +13,7 @@ import {
 import { API_BASE } from "@/lib/api";
 import PreOrderForm from "@/components/batches/PreOrderForm";
 import BatchImage from "@/components/shared/BatchImage";
+import NotFound from "./not-found";
 
 const STATUS_STYLES = {
   open: "border-emerald-200 bg-emerald-50 text-emerald-800",
@@ -58,11 +58,11 @@ async function fetchBatch(id) {
     const batch = data?.batch ?? null;
     if (batch) {
       const harvestTime = batch.harvestDate
-        ? new Date(batch.harvestDate).getTime()
-        : NaN;
+      ? new Date(batch.harvestDate).getTime()
+      : NaN;
       batch.harvestPassed = Number.isFinite(harvestTime)
-        ? harvestTime < Date.now()
-        : false;
+      ? harvestTime < Date.now()
+      : false;
     }
     return { batch, error: null };
   } catch {
@@ -98,7 +98,7 @@ async function BatchDetail({ params }) {
     );
   }
 
-  if (!batch) notFound();
+  if (!batch) NotFound();
 
   const availableKg = Number(batch.availableKg ?? 0);
   const totalKg = Number(batch.totalKg ?? 0);

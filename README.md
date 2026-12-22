@@ -47,7 +47,8 @@ Roles are `admin`, `operator` (needs admin verification before publishing batche
 - **Operator (`/dashboard/operator`)** — overview stats with verification banner, add-batch form (blocked until admin-verified), my-batches list with edit/delete/status controls, per-batch user orders and status updates.
 - **Admin (`/dashboard/admin`)** — overview stats and revenue chart, crop catalogue CRUD with activate/deactivate and delete guards, user management with operator verify/unverify, all batches and transactions tables.
 - **Profile (`/dashboard/profile`)** — edit name, photo, phone, district, address and farm name; syncs the Better Auth session so the navbar/topbar update immediately.
-- **Payments** — `/payment/success`, `/payment/fail` and `/payment/cancel` result pages look up the order by `tranId`.
+- **Order & checkout flow** — the batch detail **Confirm Order** button saves the order as `pending`/`unpaid` (`POST /api/orders`), then opens the checkout page `/payment/[orderId]`. From there the user either pays through SSLCommerz (`POST /api/orders/:id/pay`) or, when SSLCommerz credentials are not configured on the server, completes a clearly labelled local **Demo Payment** (`POST /api/orders/:id/demo-pay`). Unpaid orders can be resumed from **My Orders → Pay Now**.
+- **Payments** — `/payment/success`, `/payment/fail` and `/payment/cancel` result pages look up the order by `tranId`; successful payments confirm the order and atomically deduct batch stock.
 
 ### UI & UX
 
@@ -112,7 +113,11 @@ BETTER_AUTH_SECRET=...
 JWT_SECRET=...                 # optional fallback for local JWT verification
 GEMINI_API_KEY=...             # required for the Harvest Assistant
 GEMINI_MODEL=gemini-2.5-flash  # optional
-# SSLCommerz and other server-only secrets
+SERVER_URL=http://localhost:5000          # optional; SSLCommerz callback base
+CLIENT_URL=http://localhost:3000          # optional; redirect base after payment
+SSLCOMMERZ_STORE_ID=...                   # omit to enable local Demo Payment on /payment/[orderId]
+SSLCOMMERZ_STORE_PASS=...
+SSLCOMMERZ_SANDBOX=true                   # true = sandbox gateway, false = live
 ```
 
 Never expose `GEMINI_API_KEY` or other server secrets to the client.
@@ -167,7 +172,7 @@ node scripts/seed-demo.mjs # seed/refresh demo data in MongoDB
 | --- | --- |
 | `/`, `/batches`, `/batches/[id]`, `/about` | Public |
 | `/login`, `/register`, `/forgot-password`, `/reset-password` | Public (logged-in users go to their dashboard) |
-| `/payment/success`, `/payment/fail`, `/payment/cancel` | Signed-in User |
+| `/payment/[orderId]`, `/payment/success`, `/payment/fail`, `/payment/cancel` | Signed-in User (order owner) |
 | `/dashboard/user`, `/dashboard/user/orders`, `/dashboard/user/payments` | User |
 | `/dashboard/operator`, `/dashboard/operator/add-batch`, `/dashboard/operator/my-batches`, `/dashboard/operator/my-batches/[id]` | Operator |
 | `/dashboard/admin`, `/dashboard/admin/crops`, `/dashboard/admin/users`, `/dashboard/admin/batches`, `/dashboard/admin/transactions` | Admin |
