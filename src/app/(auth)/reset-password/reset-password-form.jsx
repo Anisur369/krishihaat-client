@@ -36,6 +36,8 @@ export default function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
+  const linkError = searchParams.get("error");
+  const hasUsableToken = Boolean(token) && !linkError;
 
   const [formData, setFormData] = useState({
     password: "",
@@ -76,9 +78,9 @@ export default function ResetPasswordForm() {
       return;
     }
 
-    if (!token) {
+    if (!hasUsableToken) {
       showError(
-        "This reset link is invalid or incomplete. Please request a new password reset link."
+        "This reset link is invalid, incomplete or expired. Please request a new password reset link."
       );
       return;
     }
@@ -91,9 +93,11 @@ export default function ResetPasswordForm() {
       });
 
       if (resetError) {
+        const message = String(resetError.message || "");
         throw new Error(
-          resetError.message ||
-            "This reset link may have expired. Please request a new one."
+          /token/i.test(message)
+            ? "This reset link is invalid or has expired. Please request a new password reset link."
+            : message || "Could not reset your password. Please try again."
         );
       }
 
@@ -158,11 +162,13 @@ export default function ResetPasswordForm() {
           </div>
         ) : (
           <>
-            {!token && (
+            {!hasUsableToken && (
               <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-3 text-xs font-semibold text-amber-900">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                 <span>
-                  No reset token was found in this link.{" "}
+                  {linkError
+                    ? "This reset link is invalid or has expired."
+                    : "No reset token was found in this link."}{" "}
                   <Link
                     href="/forgot-password"
                     className="underline hover:text-amber-950"

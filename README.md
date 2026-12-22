@@ -102,7 +102,11 @@ BETTER_AUTH_GITHUB_CLIENT_ID=...
 BETTER_AUTH_GITHUB_CLIENT_SECRET=...
 NEXT_PUBLIC_API_URL=http://localhost:5000   # optional; defaults to http://localhost:5000
 NEXT_PUBLIC_IMGBB_API_KEY=...               # optional; enables profile photo uploads at registration
+RESEND_API_KEY=...                          # optional; sends password-reset emails via Resend
+EMAIL_FROM=KrishiHaat <onboarding@resend.dev>  # optional; sender for reset emails
 ```
+
+**Password reset in local development:** without `RESEND_API_KEY`, Better Auth still generates the one-time reset link, logs it to the Next.js server console, and the Forgot Password page shows an **Open Reset Link** shortcut (served by `/api/dev/reset-link`, which is disabled in production and whenever `RESEND_API_KEY` is set). Add `RESEND_API_KEY` (and optionally `EMAIL_FROM`) to send real emails. Reset links expire after 1 hour, are single-use, and revoke existing sessions after a successful reset.
 
 **Server (`../krishihaat-server/.env`)**
 

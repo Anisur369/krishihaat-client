@@ -19,6 +19,26 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const [devResetUrl, setDevResetUrl] = useState("");
+
+  const fetchDevResetUrl = async (address) => {
+    // Only available outside production when no email provider is configured.
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      try {
+        const res = await fetch(
+          `/api/dev/reset-link?email=${encodeURIComponent(address)}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok) return "";
+        const data = await res.json().catch(() => ({}));
+        if (data?.url) return data.url;
+      } catch {
+        return "";
+      }
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    return "";
+  };
 
   const showError = (message) => {
     setError(message);
@@ -53,12 +73,16 @@ export default function ForgotPasswordPage() {
         );
       }
 
+      const devUrl = await fetchDevResetUrl(trimmed);
+      setDevResetUrl(devUrl || "");
       setSubmitted(true);
       Swal.fire({
         toast: true,
         position: "top-end",
         icon: "success",
-        title: "Password reset link sent.",
+        title: devUrl
+          ? "Reset link ready (local dev mode)."
+          : "Password reset link sent.",
         showConfirmButton: false,
         timer: 2800,
         timerProgressBar: true,
@@ -107,6 +131,27 @@ export default function ForgotPasswordPage() {
                 spam folder.
               </span>
             </div>
+            {devResetUrl && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-900">
+                <p className="font-semibold">
+                  Local development mode — email delivery is not configured.
+                </p>
+                <p className="mt-1 leading-relaxed">
+                  Use the one-time reset link below. In production, set{" "}
+                  <code className="rounded bg-white/70 px-1 py-0.5 font-mono">
+                    RESEND_API_KEY
+                  </code>{" "}
+                  to send it by email instead.
+                </p>
+                <a
+                  href={devResetUrl}
+                  className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800"
+                >
+                  <KeyRound className="h-4 w-4" />
+                  Open Reset Link
+                </a>
+              </div>
+            )}
             <Link
               href="/login"
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800"
