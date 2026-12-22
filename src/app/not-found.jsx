@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, Sprout } from "lucide-react";
+import NavbarSlot from "@/components/shared/NavbarSlot";
+import Footer from "@/components/shared/Footer";
 
 function FarmNotFoundIllustration() {
   return (
@@ -64,7 +66,9 @@ function FarmNotFoundIllustration() {
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-[75vh] items-center justify-center bg-stone-50 px-4 py-16">
+    <>
+      <NavbarSlot />
+      <main className="flex min-h-[75vh] items-center justify-center bg-stone-50 px-4 py-16">
       <div className="w-full max-w-xl rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-sm sm:p-10">
         <FarmNotFoundIllustration />
 
@@ -98,5 +102,7 @@ export default function NotFound() {
         </div>
       </div>
     </main>
+      <Footer />
+    </>
   );
 }

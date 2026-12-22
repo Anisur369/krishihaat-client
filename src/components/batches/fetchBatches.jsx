@@ -1,3 +1,5 @@
+import { API_BASE } from "@/lib/api";
+
 async function fetchBatches(searchParams) {
   const page = Math.max(1, Number(searchParams?.page) || 1);
   const limit = 9;
@@ -16,7 +18,6 @@ async function fetchBatches(searchParams) {
     const res = await fetch(`${API_BASE}/api/batches?${qs.toString()}`, {
       cache: "no-store",
     });
-    console.log("hello world");
 
     if (!res.ok) {
       return {
@@ -39,7 +40,7 @@ async function fetchBatches(searchParams) {
       1,
       Number(data?.totalPages) || Math.ceil(total / limit) || 1
     );
-console.log("hello world")
+
     return { batches, total, page, totalPages, error: null };
   } catch {
     return {
@@ -47,7 +48,7 @@ console.log("hello world")
       total: 0,
       page,
       totalPages: 1,
-      error: "Unable to reach the server at http://localhost:5000.",
+      error: `Unable to reach the server at ${API_BASE}.`,
     };
   }
 }

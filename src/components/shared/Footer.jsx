@@ -17,6 +17,8 @@ const CATEGORIES = [
   "Spice",
 ];
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 function XLogo({ className = "h-4 w-4" }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
@@ -42,8 +44,6 @@ function YoutubeLogo({ className = "h-4 w-4" }) {
 }
 
 export default function Footer() {
-  const currentYear = new Date().getFullYear();
-
   return (
     <footer className="border-t border-stone-200 bg-stone-950 text-stone-300">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -88,7 +88,7 @@ export default function Footer() {
                 aria-label="YouTube"
                 className="flex h-9 w-9 items-center justify-center rounded-lg border border-stone-800 bg-stone-900 text-stone-300 transition hover:border-emerald-500 hover:text-white"
               >
-                <FacebookLogo className="h-4 w-4" />
+                <YoutubeLogo className="h-4 w-4" />
               </a>
               <Link
                 href="/batches"
@@ -168,7 +168,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-stone-800 pt-6 text-xs text-stone-500 sm:flex-row">
-          <p>© {currentYear} KrishiHaat. All rights reserved.</p>
+          <p>© {CURRENT_YEAR} KrishiHaat. All rights reserved.</p>
           <p>Direct from verified farmer groups across 64 districts.</p>
         </div>
       </div>

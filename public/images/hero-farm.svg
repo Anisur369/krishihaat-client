@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Bangladeshi farm fields at sunrise">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ecfdf5"/>
+      <stop offset="1" stop-color="#a7f3d0"/>
+    </linearGradient>
+    <linearGradient id="field" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <circle cx="640" cy="110" r="64" fill="#fde68a"/>
+  <path d="M0 330 Q200 250 400 320 T800 290 L800 500 L0 500 Z" fill="#6ee7b7"/>
+  <path d="M0 370 Q200 310 400 365 T800 340 L800 500 L0 500 Z" fill="url(#field)"/>
+  <!-- barn -->
+  <g transform="translate(120 200)">
+    <rect x="20" y="70" width="150" height="100" fill="#fef3c7" stroke="#92400e" stroke-width="8"/>
+    <polygon points="0,70 95,0 190,70" fill="#b45309"/>
+    <rect x="72" y="110" width="46" height="60" fill="#92400e"/>
+    <rect x="34" y="92" width="28" height="28" fill="#fbbf24" stroke="#92400e" stroke-width="5"/>
+  </g>
+  <!-- crop rows -->
+  <g stroke="#065f46" stroke-width="8" stroke-linecap="round" opacity="0.65">
+    <path d="M120 470 L200 410"/>
+    <path d="M240 475 L300 415"/>
+    <path d="M380 478 L420 420"/>
+    <path d="M520 472 L550 415"/>
+    <path d="M660 470 L670 415"/>
+  </g>
+  <g fill="#d1fae5">
+    <ellipse cx="200" cy="405" rx="22" ry="12" transform="rotate(-32 200 405)"/>
+    <ellipse cx="300" cy="410" rx="22" ry="12" transform="rotate(-30 300 410)"/>
+    <ellipse cx="420" cy="415" rx="22" ry="12" transform="rotate(-30 420 415)"/>
+    <ellipse cx="550" cy="410" rx="22" ry="12" transform="rotate(-30 550 410)"/>
+    <ellipse cx="670" cy="410" rx="22" ry="12" transform="rotate(-30 670 410)"/>
+  </g>
+</svg>

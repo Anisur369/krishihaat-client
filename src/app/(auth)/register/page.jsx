@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Swal from "sweetalert2";
-import { signIn, signUp } from "@/lib/auth-client";
+import { signIn, signUp, useSession } from "@/lib/auth-client";
+import { DISTRICTS } from "@/lib/districts";
 import {
-  Wrench,
+  Leaf,
   User,
   Mail,
   Lock,
@@ -19,6 +20,9 @@ import {
   AlertCircle,
   CheckCircle2,
   Shield,
+  Phone,
+  MapPin,
+  Sprout,
 } from "lucide-react";
 
 function GoogleIcon({ className = "h-5 w-5" }) {
@@ -59,18 +63,45 @@ function validatePassword(pwd) {
 
 export default function SignUpPage() {
   const router = useRouter();
+  const { data: session, isPending: sessionPending } = useSession();
+  const redirectingRef = useRef(false);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [district, setDistrict] = useState("");
+  const [farmName, setFarmName] = useState("");
   const [photoUrl, setPhotoUrl] = useState("");
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("user");
   const [showPassword, setShowPassword] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
 
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  useEffect(() => {
+    if (
+      sessionPending ||
+      !session?.user ||
+      redirectingRef.current ||
+      submitting
+    ) {
+      return;
+    }
+    router.replace("/dashboard");
+  }, [sessionPending, session, submitting, router]);
+
+  const clearFieldError = (field) => {
+    setFieldErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  };
 
   const showErrorToast = (message) => {
     setErrorMsg(message);
@@ -141,25 +172,41 @@ export default function SignUpPage() {
     e.preventDefault();
     setErrorMsg("");
 
-    if (!name.trim() || !email.trim()) {
-      showErrorToast("Please enter your name and email address.");
-      return;
+    const nextErrors = {};
+    if (!name.trim()) nextErrors.name = "Full name is required.";
+    if (!email.trim()) {
+      nextErrors.email = "Email address is required.";
+    } else if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+      nextErrors.email = "Enter a valid email address.";
     }
-
     const pwdError = validatePassword(password);
-    if (pwdError) {
-      showErrorToast(pwdError);
+    if (pwdError) nextErrors.password = pwdError;
+    if (!phone.trim()) nextErrors.phone = "Phone number is required.";
+    if (!district) nextErrors.district = "Please select your district.";
+    if (role === "operator" && !farmName.trim()) {
+      nextErrors.farmName = "Farm or group name is required for operators.";
+    }
+
+    setFieldErrors(nextErrors);
+    const firstError = Object.values(nextErrors)[0];
+    if (firstError) {
+      showErrorToast(firstError);
       return;
     }
 
+    redirectingRef.current = true;
     setSubmitting(true);
     try {
+      const accountRole = role === "operator" ? "operator" : "user";
       const result = await signUp.email({
         name: name.trim(),
         email: email.trim(),
         password,
+        phone: phone.trim(),
+        district,
+        farmName: accountRole === "operator" ? farmName.trim() : "",
         image: photoUrl.trim() || undefined,
-        role: role,
+        role: accountRole,
         callbackURL: "/dashboard",
       });
 
@@ -167,34 +214,26 @@ export default function SignUpPage() {
         throw new Error(result.error.message || "Registration failed.");
       }
 
-      // Sync default Customer role & profile with backend if API exists
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL || "";
-      if (baseUrl) {
-        await fetch(`${baseUrl}/api/users/register`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            name: name.trim(),
-            email: email.trim(),
-            image: photoUrl.trim() || "",
-            role: role,
-          }),
-        }).catch(() => {});
-      }
+      localStorage.setItem("userRole", accountRole);
 
-      localStorage.setItem("userRole", role);
-
-      await Swal.fire({
+      Swal.fire({
+        toast: true,
+        position: "top-end",
         icon: "success",
         title: "Registration Successful!",
-        text: "Your account has been created with the Customer role.",
-        confirmButtonColor: "#f59e0b",
+        text:
+          accountRole === "operator"
+            ? "Your operator account is ready. An admin must verify it before you can add harvest batches."
+            : "Your user account is ready. Start browsing harvest batches to pre-order.",
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true,
       });
 
       router.push("/dashboard");
       router.refresh();
     } catch (err) {
+      redirectingRef.current = false;
       const msg = err?.message || "Could not register. Please try again.";
       showErrorToast(msg);
     } finally {
@@ -204,8 +243,8 @@ export default function SignUpPage() {
 
   const handleGoogleSignUp = async () => {
     setErrorMsg("");
+    redirectingRef.current = true;
     setGoogleLoading(true);
-    localStorage.setItem("userRole", role);
 
     try {
       const result = await signIn.social({
@@ -217,6 +256,7 @@ export default function SignUpPage() {
         throw new Error(result.error.message || "Google sign-up failed.");
       }
     } catch (err) {
+      redirectingRef.current = false;
       const msg = err?.message || "Could not start Google sign-up.";
       showErrorToast(msg);
       setGoogleLoading(false);
@@ -229,18 +269,18 @@ export default function SignUpPage() {
 
   return (
     <section className="relative flex min-h-[calc(100vh-4rem)] items-center justify-center overflow-hidden bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
-      {/* Decorative Amber Glow */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.14),transparent_60%)]" />
+      {/* Decorative Emerald Glow */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(4,120,87,0.12),transparent_60%)]" />
 
       <div className="relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500 text-slate-950 shadow-sm">
-              <Wrench className="h-5 w-5 stroke-[2.5]" />
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-700 text-white shadow-sm">
+              <Leaf className="h-5 w-5 stroke-[2.5]" />
             </div>
             <span className="text-xl font-extrabold tracking-tight text-slate-900">
-              Equip<span className="text-amber-500">Rent</span>
+              Krishi<span className="text-emerald-700">Haat</span>
             </span>
           </Link>
 
@@ -248,7 +288,8 @@ export default function SignUpPage() {
             Create your account
           </h1>
           <p className="mt-1.5 text-sm text-slate-600">
-            Register to rent equipment, save favorites, or manage bookings
+            Join as a user to pre-order harvests, or as an operator to sell
+            your farm batches.
           </p>
         </div>
 
@@ -273,11 +314,20 @@ export default function SignUpPage() {
                 type="text"
                 required
                 value={name}
-                onChange={(e) => setName(e.target.value)}
+                onChange={(e) => {
+                  setName(e.target.value);
+                  clearFieldError("name");
+                }}
                 placeholder="Enter your full name"
-                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
               />
             </div>
+            {fieldErrors.name && (
+              <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-700">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                {fieldErrors.name}
+              </p>
+            )}
           </div>
 
           {/* Email */}
@@ -291,20 +341,93 @@ export default function SignUpPage() {
                 type="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  clearFieldError("email");
+                }}
                 placeholder="you@example.com"
-                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
               />
             </div>
+            {fieldErrors.email && (
+              <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-700">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                {fieldErrors.email}
+              </p>
+            )}
           </div>
 
-          {/* user role */}
+          {/* Phone */}
+          <div>
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              Phone Number *
+            </label>
+            <div className="relative">
+              <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="tel"
+                required
+                value={phone}
+                onChange={(e) => {
+                  setPhone(e.target.value);
+                  clearFieldError("phone");
+                }}
+                placeholder="01XXXXXXXXX"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
+              />
+            </div>
+            {fieldErrors.phone && (
+              <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-700">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                {fieldErrors.phone}
+              </p>
+            )}
+          </div>
+
+          {/* District */}
+          <div>
+            <label
+              htmlFor="district"
+              className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600"
+            >
+              District *
+            </label>
+            <div className="relative">
+              <MapPin className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <select
+                id="district"
+                name="district"
+                required
+                value={district}
+                onChange={(e) => {
+                  setDistrict(e.target.value);
+                  clearFieldError("district");
+                }}
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
+              >
+                <option value="">Select your district</option>
+                {DISTRICTS.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {fieldErrors.district && (
+              <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-700">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                {fieldErrors.district}
+              </p>
+            )}
+          </div>
+
+          {/* Account type */}
           <div>
             <label
               htmlFor="role"
               className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600"
             >
-              Choose a role *
+              Account Type *
             </label>
             <div className="relative">
               <Shield className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -312,19 +435,49 @@ export default function SignUpPage() {
                 id="role"
                 name="role"
                 value={role}
-                onChange={(e) => setRole(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 focus:border-amber-500 focus:bg-white focus:outline-none"
+                onChange={(e) => {
+                  setRole(e.target.value);
+                  clearFieldError("farmName");
+                }}
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 focus:border-emerald-600 focus:bg-white focus:outline-none"
               >
-                <option value="user">user</option>
-                <option value="moderator">moderator</option>
-                <option value="admin">admin</option>
-                <option value="seeker">seeker</option>
-                <option value="recruiter">recruiter</option>
+                <option value="user">User — pre-order harvests</option>
+                <option value="operator">Operator (Farmer group) — sell harvest batches</option>
               </select>
             </div>
+            <p className="mt-1.5 text-xs text-slate-500">
+              Operators need admin verification before they can publish
+              batches. Admin accounts are managed by KrishiHaat.
+            </p>
           </div>
 
-
+          {role === "operator" && (
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+                Farm / Group Name *
+              </label>
+              <div className="relative">
+                <Sprout className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  required
+                  value={farmName}
+                  onChange={(e) => {
+                    setFarmName(e.target.value);
+                    clearFieldError("farmName");
+                  }}
+                  placeholder="e.g. Barind Mango Growers"
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
+                />
+              </div>
+              {fieldErrors.farmName && (
+                <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-700">
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                  {fieldErrors.farmName}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Photo: Direct Image Link or imgbb Upload */}
           <div>
@@ -333,7 +486,7 @@ export default function SignUpPage() {
                 Profile Photo (URL or imgbb Upload)
               </label>
 
-              <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800 transition hover:bg-amber-200">
+              <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800 transition hover:bg-emerald-200">
                 <UploadCloud className="h-3.5 w-3.5" />
                 <span>{uploadingPhoto ? "Uploading..." : "Upload imgbb"}</span>
                 <input
@@ -354,7 +507,7 @@ export default function SignUpPage() {
                   value={photoUrl}
                   onChange={(e) => setPhotoUrl(e.target.value)}
                   placeholder="https://i.ibb.co/your-photo.jpg"
-                  className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
                 />
               </div>
 
@@ -379,9 +532,12 @@ export default function SignUpPage() {
                 type={showPassword ? "text" : "password"}
                 required
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  clearFieldError("password");
+                }}
                 placeholder="Create a strong password"
-                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:bg-white focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
               />
               <button
                 type="button"
@@ -396,6 +552,13 @@ export default function SignUpPage() {
                 )}
               </button>
             </div>
+
+            {fieldErrors.password && (
+              <p className="mt-1.5 flex items-center gap-1 text-xs font-medium text-rose-700">
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                {fieldErrors.password}
+              </p>
+            )}
 
             {/* Password Rules Checklist */}
             <div className="mt-2.5 grid grid-cols-1 gap-1.5 rounded-xl bg-slate-50 p-3 text-xs sm:grid-cols-3">
@@ -429,7 +592,7 @@ export default function SignUpPage() {
           <button
             type="submit"
             disabled={submitting || uploadingPhoto || googleLoading}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-sm transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
           >
             <UserPlus className="h-4 w-4" />
             <span>{submitting ? "Creating Account..." : "Register"}</span>
@@ -450,7 +613,7 @@ export default function SignUpPage() {
           type="button"
           disabled={submitting || uploadingPhoto || googleLoading}
           onClick={handleGoogleSignUp}
-          className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition hover:border-amber-300 hover:bg-amber-50/50 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+          className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-800 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-50/50 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
         >
           <GoogleIcon className="h-5 w-5" />
           <span>
@@ -464,8 +627,8 @@ export default function SignUpPage() {
         <p className="mt-6 text-center text-sm text-slate-600">
           Already have an account?{" "}
           <Link
-            href="/sign-in"
-            className="inline-flex items-center gap-1 font-bold text-amber-700 hover:text-amber-600 hover:underline"
+            href="/login"
+            className="inline-flex items-center gap-1 font-bold text-emerald-700 hover:text-emerald-600 hover:underline"
           >
             <span>Sign in here</span>
             <ArrowRight className="h-3.5 w-3.5" />

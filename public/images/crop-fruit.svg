@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Fresh mangoes and lychees">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fef3c7"/>
+      <stop offset="1" stop-color="#fdba74"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="650" cy="90" r="120" fill="#fff7ed" opacity="0.55"/>
+  <path d="M0 420 Q200 340 400 410 T800 380 L800 500 L0 500 Z" fill="#f59e0b" opacity="0.25"/>
+  <ellipse cx="350" cy="150" rx="120" ry="46" fill="#15803d" transform="rotate(-28 350 150)"/>
+  <ellipse cx="470" cy="140" rx="100" ry="38" fill="#22c55e" transform="rotate(22 470 140)"/>
+  <ellipse cx="360" cy="310" rx="110" ry="140" fill="#f59e0b" transform="rotate(-18 360 310)"/>
+  <ellipse cx="530" cy="330" rx="95" ry="120" fill="#fbbf24" transform="rotate(14 530 330)"/>
+  <ellipse cx="235" cy="345" rx="72" ry="90" fill="#fb923c" transform="rotate(10 235 345)"/>
+  <ellipse cx="330" cy="245" rx="34" ry="52" fill="#fde68a" opacity="0.55" transform="rotate(-25 330 245)"/>
+  <ellipse cx="560" cy="120" rx="16" ry="12" fill="#ffffff" opacity="0.7"/>
+  <circle cx="130" cy="110" r="10" fill="#ffffff" opacity="0.6"/>
+  <circle cx="700" cy="250" r="14" fill="#ffffff" opacity="0.45"/>
+</svg>

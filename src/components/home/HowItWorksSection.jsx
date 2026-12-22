@@ -58,7 +58,7 @@ export default function HowItWorksSection() {
             </h2>
             <p className="max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base">
               Cutting out 3 to 4 middlemen so farmers get fair advance demand and
-              city buyers get traceable harvests.
+              city households get traceable harvests.
             </p>
           </div>
 

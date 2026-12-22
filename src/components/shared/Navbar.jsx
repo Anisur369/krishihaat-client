@@ -14,6 +14,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { signOut, useSession } from "@/lib/auth-client";
+import Swal from "sweetalert2";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
@@ -34,7 +35,7 @@ const ROLE_CONFIG = {
     badgeClass: "bg-emerald-100 text-emerald-800 border-emerald-200",
   },
   user: {
-    label: "Buyer",
+    label: "User",
     dashboard: "/dashboard/user",
     badgeClass: "bg-sky-100 text-sky-800 border-sky-200",
   },
@@ -50,15 +51,17 @@ export default function Navbar() {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [lastPathname, setLastPathname] = useState(pathname);
   const dropdownRef = useRef(null);
 
   const roleKey = (user?.role || "user").toLowerCase();
   const roleInfo = ROLE_CONFIG[roleKey] || ROLE_CONFIG.user;
 
-  useEffect(() => {
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
     setMobileOpen(false);
     setProfileOpen(false);
-  }, [pathname]);
+  }
 
   useEffect(() => {
     function handleClickOutside(e) {
@@ -79,8 +82,30 @@ export default function Navbar() {
   const handleLogoutClick = async () => {
     setProfileOpen(false);
     setMobileOpen(false);
-    await signOut();
-    router.push("/login");
+    try {
+      await signOut();
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "success",
+        title: "Signed out successfully",
+        showConfirmButton: false,
+        timer: 1800,
+        timerProgressBar: true,
+      });
+    } catch {
+      Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon: "error",
+        title: "Could not sign out. Please try again.",
+        showConfirmButton: false,
+        timer: 2500,
+        timerProgressBar: true,
+      });
+    } finally {
+      router.push("/login");
+    }
   };
 
   return (
@@ -123,11 +148,12 @@ export default function Navbar() {
 
         {/* Right Actions (Desktop) */}
         <div className="hidden items-center gap-2.5 md:flex">
-          {isPending?(
-            <div className="text-red-900">
-              Loading...
+          {isPending ? (
+            <div className="flex items-center gap-2 rounded-full border border-stone-200 bg-stone-50 py-1 pl-1 pr-3">
+              <span className="h-8 w-8 animate-pulse rounded-full bg-stone-200" />
+              <span className="h-3 w-16 animate-pulse rounded bg-stone-200" />
             </div>
-          ):!user ? (
+          ) : !user ? (
             <>
               <Link
                 href="/login"

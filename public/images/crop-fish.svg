@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Fresh river fish">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e0f2fe"/>
+      <stop offset="1" stop-color="#7dd3fc"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="650" cy="90" r="70" fill="#fef9c3" opacity="0.85"/>
+  <!-- fish body -->
+  <path d="M180 280 Q330 130 530 260 Q360 420 180 280 Z" fill="#0ea5e9"/>
+  <path d="M530 260 L670 170 Q620 260 670 350 Z" fill="#0284c7"/>
+  <path d="M330 190 Q390 260 330 340" fill="none" stroke="#bae6fd" stroke-width="12" stroke-linecap="round" opacity="0.7"/>
+  <circle cx="290" cy="250" r="16" fill="#ffffff"/>
+  <circle cx="290" cy="250" r="7" fill="#0f172a"/>
+  <path d="M430 190 Q470 230 455 300" fill="none" stroke="#0369a1" stroke-width="10" stroke-linecap="round" opacity="0.5"/>
+  <!-- bubbles -->
+  <circle cx="160" cy="180" r="12" fill="#ffffff" opacity="0.7"/>
+  <circle cx="130" cy="120" r="8" fill="#ffffff" opacity="0.6"/>
+  <!-- waves -->
+  <path d="M0 400 Q100 365 200 400 T400 400 T600 400 T800 400 L800 500 L0 500 Z" fill="#0369a1" opacity="0.35"/>
+  <path d="M0 440 Q100 410 200 440 T400 440 T600 440 T800 440 L800 500 L0 500 Z" fill="#075985" opacity="0.35"/>
+</svg>

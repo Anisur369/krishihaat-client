@@ -42,7 +42,7 @@ const TRUST_POINTS = [
 const TESTIMONIALS = [
   {
     name: "Farhana Yasmin",
-    role: "Buyer • Dhaka",
+    role: "User • Dhaka",
     crop: "Rajshahi Himsagar Mango",
     rating: 5,
     quote:
@@ -50,7 +50,7 @@ const TESTIMONIALS = [
   },
   {
     name: "Mahmudul Hasan",
-    role: "Buyer • Chattogram",
+    role: "User • Chattogram",
     crop: "Chinigura Aromatic Rice",
     rating: 5,
     quote:
@@ -58,7 +58,7 @@ const TESTIMONIALS = [
   },
   {
     name: "Nusrat Jahan",
-    role: "Buyer • Sylhet",
+    role: "User • Sylhet",
     crop: "Sundarbans Raw Honey",
     rating: 5,
     quote:
@@ -83,7 +83,7 @@ export default function TrustAndTestimonialsSection() {
           </h2>
           <p className="text-sm leading-relaxed text-stone-600 sm:text-base">
             Every step—from operator verification to atomic inventory locking—is
-            designed to protect both growers and city buyers.
+            designed to protect both growers and city households.
           </p>
         </div>
 
@@ -114,12 +114,12 @@ export default function TrustAndTestimonialsSection() {
           })}
         </div>
 
-        {/* Buyer Testimonials */}
+        {/* User Testimonials */}
         <div className="mt-16">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <h3 className="text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-                What Our Buyers Say
+                What Our Users Say
               </h3>
               <p className="mt-1 text-sm text-stone-600">
                 Real pre-order experiences across Bangladesh.

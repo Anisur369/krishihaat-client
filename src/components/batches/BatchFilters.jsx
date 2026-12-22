@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, RotateCcw } from "lucide-react";
+import { DISTRICTS } from "@/lib/districts";
+import useDebounce from "@/hooks/useDebounce";
 
 const CATEGORIES = [
   "Fruit",
@@ -11,73 +13,6 @@ const CATEGORIES = [
   "Fish",
   "Honey & Dairy",
   "Spice",
-];
-
-const DISTRICTS = [
-  "Bagerhat",
-  "Bandarban",
-  "Barguna",
-  "Barishal",
-  "Bhola",
-  "Bogura",
-  "Brahmanbaria",
-  "Chandpur",
-  "Chapainawabganj",
-  "Chattogram",
-  "Chuadanga",
-  "Cox's Bazar",
-  "Cumilla",
-  "Dhaka",
-  "Dinajpur",
-  "Faridpur",
-  "Feni",
-  "Gaibandha",
-  "Gazipur",
-  "Gopalganj",
-  "Habiganj",
-  "Jamalpur",
-  "Jashore",
-  "Jhalokathi",
-  "Jhenaidah",
-  "Joypurhat",
-  "Khagrachari",
-  "Khulna",
-  "Kishoreganj",
-  "Kurigram",
-  "Kushtia",
-  "Lakshmipur",
-  "Lalmonirhat",
-  "Madaripur",
-  "Magura",
-  "Manikganj",
-  "Meherpur",
-  "Moulvibazar",
-  "Munshiganj",
-  "Mymensingh",
-  "Naogaon",
-  "Narail",
-  "Narayanganj",
-  "Narsingdi",
-  "Natore",
-  "Netrokona",
-  "Nilphamari",
-  "Noakhali",
-  "Pabna",
-  "Panchagarh",
-  "Patuakhali",
-  "Pirojpur",
-  "Rajbari",
-  "Rajshahi",
-  "Rangamati",
-  "Rangpur",
-  "Satkhira",
-  "Shariatpur",
-  "Sherpur",
-  "Sirajganj",
-  "Sunamganj",
-  "Sylhet",
-  "Tangail",
-  "Thakurgaon",
 ];
 
 const SORT_OPTIONS = [
@@ -98,16 +33,12 @@ export default function BatchFilters() {
   const urlSort = searchParams.get("sort") || "";
 
   const [search, setSearch] = useState(urlSearch);
-  const [category, setCategory] = useState(urlCategory);
-  const [district, setDistrict] = useState(urlDistrict);
-  const [sort, setSort] = useState(urlSort);
+  const [prevUrlSearch, setPrevUrlSearch] = useState(urlSearch);
 
-  useEffect(() => {
+  if (urlSearch !== prevUrlSearch) {
+    setPrevUrlSearch(urlSearch);
     setSearch(urlSearch);
-    setCategory(urlCategory);
-    setDistrict(urlDistrict);
-    setSort(urlSort);
-  }, [urlSearch, urlCategory, urlDistrict, urlSort]);
+  }
 
   const pushParams = (next) => {
     const params = new URLSearchParams();
@@ -122,27 +53,32 @@ export default function BatchFilters() {
   };
 
   // Debounce search typing so server isn't hit on every keystroke
+  const debouncedSearch = useDebounce(search, 350);
+
   useEffect(() => {
-    if (search.trim() === urlSearch.trim()) return;
+    if (debouncedSearch.trim() === urlSearch.trim()) return;
 
-    const timer = setTimeout(() => {
-      pushParams({ search, category, district, sort });
-    }, 350);
-
-    return () => clearTimeout(timer);
+    pushParams({
+      search: debouncedSearch,
+      category: urlCategory,
+      district: urlDistrict,
+      sort: urlSort,
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
+  }, [debouncedSearch, urlSearch, urlCategory, urlDistrict, urlSort]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    pushParams({ search, category, district, sort });
+    pushParams({
+      search,
+      category: urlCategory,
+      district: urlDistrict,
+      sort: urlSort,
+    });
   };
 
   const handleReset = () => {
     setSearch("");
-    setCategory("");
-    setDistrict("");
-    setSort("");
     router.push(pathname);
   };
 
@@ -172,11 +108,14 @@ export default function BatchFilters() {
         {/* Category Filter */}
         <div className="md:col-span-3">
           <select
-            value={category}
+            value={urlCategory}
             onChange={(e) => {
-              const nextCategory = e.target.value;
-              setCategory(nextCategory);
-              pushParams({ search, category: nextCategory, district, sort });
+              pushParams({
+                search,
+                category: e.target.value,
+                district: urlDistrict,
+                sort: urlSort,
+              });
             }}
             aria-label="Filter by crop category"
             className="w-full rounded-xl border border-stone-300 bg-stone-50/60 px-3.5 py-2.5 text-sm text-stone-800 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
@@ -193,11 +132,14 @@ export default function BatchFilters() {
         {/* District Filter */}
         <div className="md:col-span-3">
           <select
-            value={district}
+            value={urlDistrict}
             onChange={(e) => {
-              const nextDistrict = e.target.value;
-              setDistrict(nextDistrict);
-              pushParams({ search, category, district: nextDistrict, sort });
+              pushParams({
+                search,
+                category: urlCategory,
+                district: e.target.value,
+                sort: urlSort,
+              });
             }}
             aria-label="Filter by district"
             className="w-full rounded-xl border border-stone-300 bg-stone-50/60 px-3.5 py-2.5 text-sm text-stone-800 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
@@ -216,11 +158,14 @@ export default function BatchFilters() {
           <div className="relative">
             <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
             <select
-              value={sort}
+              value={urlSort}
               onChange={(e) => {
-                const nextSort = e.target.value;
-                setSort(nextSort);
-                pushParams({ search, category, district, sort: nextSort });
+                pushParams({
+                  search,
+                  category: urlCategory,
+                  district: urlDistrict,
+                  sort: e.target.value,
+                });
               }}
               aria-label="Sort harvest batches"
               className="w-full appearance-none rounded-xl border border-stone-300 bg-stone-50/60 py-2.5 pl-9 pr-3 text-sm text-stone-800 focus:border-emerald-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600/20"

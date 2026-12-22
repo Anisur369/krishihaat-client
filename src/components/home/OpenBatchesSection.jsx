@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import BatchImage from "@/components/shared/BatchImage";
 import {
   ArrowRight,
   Calendar,
@@ -39,9 +40,10 @@ function BatchCard({ batch, index }) {
     >
       {/* Uniform Image Frame */}
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-stone-100">
-        <img
-          src={batch.image || "/images/hero-farm.webp"}
+        <BatchImage
+          src={batch.image}
           alt={batch.title || batch.cropName || "Harvest batch"}
+          category={batch.category}
           className="h-full w-full object-cover transition duration-500 hover:scale-105"
         />
         <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">

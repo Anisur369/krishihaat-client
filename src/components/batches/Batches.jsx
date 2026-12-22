@@ -1,6 +1,8 @@
 import { Suspense } from "react";
+import HarvestAssistant from "@/components/ai/HarvestAssistant";
 import BatchFilters from "./BatchFilters";
 import BatchesContent from "./BatchesContent";
+import BatchesHeader from "./BatchesHeader";
 
 
 export default function BatchesPage({ searchParams }) {
@@ -14,20 +16,27 @@ export default function BatchesPage({ searchParams }) {
         <div className="mt-8">
           <Suspense
             fallback={
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="h-80 animate-pulse rounded-2xl bg-stone-200"
-                  />
-                ))}
-              </div>
+              <>
+                <BatchesHeader loading />
+                <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div
+                      key={i}
+                      className="h-80 animate-pulse rounded-2xl bg-stone-200"
+                    />
+                  ))}
+                </div>
+              </>
             }
           >
             <BatchesContent searchParams={searchParams} />
           </Suspense>
         </div>
       </div>
+
+      <Suspense fallback={null}>
+        <HarvestAssistant />
+      </Suspense>
     </main>
   );
 }

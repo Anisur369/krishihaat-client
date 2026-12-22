@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import BatchImage from "@/components/shared/BatchImage";
 import {
   ArrowRight,
   CalendarRange,
@@ -23,7 +24,7 @@ const SEASONAL_CROPS = [
       "Tree-ripened regional mangoes and sweet lychees pre-booked straight from orchard cooperatives.",
     icon: Apple,
     badgeClass: "bg-amber-50 text-amber-800 border-amber-200",
-    image: "/images/crop-fruit.webp",
+    image: "/images/crop-fruit.svg",
   },
   {
     category: "Vegetable",
@@ -34,7 +35,7 @@ const SEASONAL_CROPS = [
       "Field-fresh vegetables harvested to order with minimal handling and clear farm origin.",
     icon: Carrot,
     badgeClass: "bg-emerald-50 text-emerald-800 border-emerald-200",
-    image: "/images/crop-vegetable.webp",
+    image: "/images/crop-vegetable.svg",
   },
   {
     category: "Rice & Grain",
@@ -45,7 +46,7 @@ const SEASONAL_CROPS = [
       "Aromatic heirloom grains cured and milled by local grower groups for authentic home kitchens.",
     icon: Wheat,
     badgeClass: "bg-yellow-50 text-yellow-800 border-yellow-200",
-    image: "/images/crop-rice.webp",
+    image: "/images/crop-rice.svg",
   },
   {
     category: "Fish",
@@ -56,7 +57,7 @@ const SEASONAL_CROPS = [
       "Chilled river harvests dispatched promptly after catch with transparent batch sourcing.",
     icon: Fish,
     badgeClass: "bg-sky-50 text-sky-800 border-sky-200",
-    image: "/images/crop-fish.webp",
+    image: "/images/crop-fish.svg",
   },
   {
     category: "Honey & Dairy",
@@ -67,7 +68,7 @@ const SEASONAL_CROPS = [
       "Unprocessed forest honey and farm-fresh dairy lots backed by verified producer profiles.",
     icon: Droplets,
     badgeClass: "bg-orange-50 text-orange-800 border-orange-200",
-    image: "/images/crop-honey.webp",
+    image: "/images/crop-honey.svg",
   },
   {
     category: "Spice",
@@ -78,7 +79,7 @@ const SEASONAL_CROPS = [
       "Single-origin whole spices dried on farm yards without middlemen blending.",
     icon: Flame,
     badgeClass: "bg-rose-50 text-rose-800 border-rose-200",
-    image: "/images/crop-spice.webp",
+    image: "/images/crop-spice.svg",
   },
 ];
 
@@ -96,7 +97,7 @@ export default function CropsInSeasonSection({ crops = [] }) {
       ...item,
       featured: matchedCrop?.name || item.featured,
       season: matchedCrop?.season || item.season,
-      image: matchedCrop?.image || item.image || "/images/hero-farm.webp",
+      image: matchedCrop?.image || item.image || "/images/hero-farm.svg",
     };
   });
 
@@ -143,12 +144,10 @@ export default function CropsInSeasonSection({ crops = [] }) {
                 className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-stone-50/40 shadow-xs transition-shadow hover:bg-white hover:shadow-md"
               >
                 <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-stone-100">
-                  <img
+                  <BatchImage
                     src={item.image}
                     alt={`${item.category} - ${item.featured}`}
-                    onError={(e) => {
-                      e.currentTarget.src = "/images/hero-farm.webp";
-                    }}
+                    category={item.category}
                     className="h-full w-full object-cover transition duration-500 hover:scale-105"
                   />
                   <span

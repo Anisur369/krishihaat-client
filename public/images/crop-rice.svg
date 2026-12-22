@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Aromatic rice and grains">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fef9c3"/>
+      <stop offset="1" stop-color="#fde047"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="660" cy="100" r="110" fill="#fffbeb" opacity="0.65"/>
+  <path d="M0 420 Q200 360 400 415 T800 385 L800 500 L0 500 Z" fill="#ca8a04" opacity="0.25"/>
+  <!-- grain stalks -->
+  <g stroke="#a16207" stroke-width="10" stroke-linecap="round" fill="none">
+    <path d="M220 440 Q235 300 210 130"/>
+    <path d="M330 450 Q345 300 330 110"/>
+    <path d="M450 445 Q455 300 480 140"/>
+    <path d="M580 440 Q570 310 600 170"/>
+  </g>
+  <g fill="#eab308" stroke="#a16207" stroke-width="4">
+    <ellipse cx="185" cy="170" rx="24" ry="46" transform="rotate(-30 185 170)"/>
+    <ellipse cx="240" cy="160" rx="24" ry="46" transform="rotate(28 240 160)"/>
+    <ellipse cx="195" cy="255" rx="24" ry="46" transform="rotate(-30 195 255)"/>
+    <ellipse cx="250" cy="245" rx="24" ry="46" transform="rotate(28 250 245)"/>
+    <ellipse cx="305" cy="150" rx="24" ry="46" transform="rotate(-28 305 150)"/>
+    <ellipse cx="360" cy="145" rx="24" ry="46" transform="rotate(30 360 145)"/>
+    <ellipse cx="312" cy="240" rx="24" ry="46" transform="rotate(-28 312 240)"/>
+    <ellipse cx="365" cy="235" rx="24" ry="46" transform="rotate(30 365 235)"/>
+    <ellipse cx="455" cy="180" rx="24" ry="46" transform="rotate(-30 455 180)"/>
+    <ellipse cx="510" cy="175" rx="24" ry="46" transform="rotate(28 510 175)"/>
+    <ellipse cx="460" cy="270" rx="24" ry="46" transform="rotate(-30 460 270)"/>
+    <ellipse cx="515" cy="265" rx="24" ry="46" transform="rotate(28 515 265)"/>
+    <ellipse cx="575" cy="210" rx="24" ry="46" transform="rotate(-28 575 210)"/>
+    <ellipse cx="630" cy="205" rx="24" ry="46" transform="rotate(30 630 205)"/>
+    <ellipse cx="580" cy="300" rx="24" ry="46" transform="rotate(-28 580 300)"/>
+    <ellipse cx="635" cy="295" rx="24" ry="46" transform="rotate(30 635 295)"/>
+  </g>
+  <circle cx="120" cy="120" r="12" fill="#ffffff" opacity="0.6"/>
+</svg>

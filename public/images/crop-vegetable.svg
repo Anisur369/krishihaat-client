@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Fresh seasonal vegetables">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d1fae5"/>
+      <stop offset="1" stop-color="#6ee7b7"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg)"/>
+  <circle cx="120" cy="100" r="110" fill="#ecfdf5" opacity="0.6"/>
+  <path d="M0 430 Q200 360 400 420 T800 390 L800 500 L0 500 Z" fill="#059669" opacity="0.22"/>
+  <!-- leafy greens -->
+  <ellipse cx="610" cy="230" rx="120" ry="100" fill="#16a34a"/>
+  <ellipse cx="690" cy="300" rx="90" ry="80" fill="#22c55e"/>
+  <ellipse cx="530" cy="320" rx="80" ry="70" fill="#15803d"/>
+  <!-- carrots -->
+  <path d="M260 180 L350 420 L170 420 Z" fill="#f97316" stroke="#ea580c" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M390 160 L500 430 L290 430 Z" fill="#fb923c" stroke="#ea580c" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M245 175 Q210 90 265 60 Q280 110 265 170 Z" fill="#15803d"/>
+  <path d="M275 170 Q280 80 330 75 Q320 130 290 175 Z" fill="#22c55e"/>
+  <path d="M385 155 Q360 70 410 45 Q420 105 405 160 Z" fill="#15803d"/>
+  <path d="M420 155 Q450 80 490 90 Q465 135 430 165 Z" fill="#22c55e"/>
+  <ellipse cx="300" cy="330" rx="16" ry="42" fill="#fdba74" opacity="0.6" transform="rotate(18 300 330)"/>
+  <circle cx="690" cy="110" r="14" fill="#ffffff" opacity="0.55"/>
+</svg>

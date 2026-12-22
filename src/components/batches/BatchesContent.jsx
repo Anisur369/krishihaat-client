@@ -1,34 +1,58 @@
+import Link from "next/link";
+import { SearchX } from "lucide-react";
 import fetchBatches from "./fetchBatches";
+import BatchCard from "./BatchCard";
+import BatchesHeader from "./BatchesHeader";
+import PaginationBar from "./PaginationBar";
+import EmptyState from "@/components/shared/EmptyState";
 
 async function BatchesContent({ searchParams }) {
-  const { batches, total, page, totalPages, error } =await fetchBatches(searchParams);
-  
-
-  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+  const resolvedParams = (await searchParams) || {};
+  const { batches, total, page, totalPages, error } =
+    await fetchBatches(resolvedParams);
 
   return (
     <>
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="space-y-2">
-          <span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-            Harvest Directory
-          </span>
-          <h1 className="text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-            Open Harvest Batches
-          </h1>
-          <p className="max-w-2xl text-sm text-stone-600 sm:text-base">
-            Search, filter by crop category or district, and pre-order
-            directly from verified cooperatives.
-          </p>
-        </div>
-        <p className="text-sm font-medium text-stone-600">
-          Showing{" "}
-          <span className="font-bold text-stone-900">{batches.length}</span> of{" "}
-          <span className="font-bold text-stone-900">{total}</span> batches
-        </p>
-      </div>
+      <BatchesHeader shown={batches.length} total={total} />
 
-      {/* বাকি error / empty state / grid / pagination অংশ অপরিবর্তিত */}
+      {error ? (
+        <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center text-sm text-amber-900">
+          {error}
+        </div>
+      ) : batches.length === 0 ? (
+        <EmptyState
+          icon={SearchX}
+          title="No matching harvest batches found"
+          description="Try clearing your search keyword, switching crop category, or selecting another district."
+          className="mt-8"
+          action={
+            <Link
+              href="/batches"
+              className="inline-flex items-center justify-center rounded-xl bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
+            >
+              Reset Filters
+            </Link>
+          }
+        />
+      ) : (
+        <>
+          <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {batches.map((batch, index) => (
+              <BatchCard
+                key={batch._id || batch.id || index}
+                batch={batch}
+              />
+            ))}
+          </div>
+
+          <PaginationBar
+            page={page}
+            totalPages={totalPages}
+            searchParams={resolvedParams}
+            basePath="/batches"
+          />
+        </>
+      )}
     </>
   );
 }

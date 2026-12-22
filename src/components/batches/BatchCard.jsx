@@ -1,3 +1,25 @@
+import Link from "next/link";
+import BatchImage from "@/components/shared/BatchImage";
+import {
+  ArrowRight,
+  Calendar,
+  MapPin,
+  Package,
+  Sprout,
+  Store,
+} from "lucide-react";
+
+function formatHarvestDate(dateValue) {
+  if (!dateValue) return "Upcoming";
+  const parsed = new Date(dateValue);
+  if (Number.isNaN(parsed.getTime())) return "Upcoming";
+  return parsed.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 function BatchGridCard({ batch }) {
   const batchId = batch._id || batch.id;
   const availableKg = Number(batch.availableKg ?? 0);
@@ -7,11 +29,18 @@ function BatchGridCard({ batch }) {
   return (
     <article className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs transition hover:-translate-y-1 hover:shadow-md">
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-stone-100">
-        <img
-          src={batch.image || "/images/hero-farm.webp"}
-          alt={batch.title || batch.cropName || "Harvest batch"}
-          className="h-full w-full object-cover transition duration-500 hover:scale-105"
-        />
+        {batch.image ? (
+          <BatchImage
+            src={batch.image}
+            alt={batch.title || batch.cropName || "Harvest batch"}
+            category={batch.category}
+            className="h-full w-full object-cover transition duration-500 hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-100 to-stone-100">
+            <Sprout className="h-10 w-10 text-emerald-600/60" />
+          </div>
+        )}
         <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-emerald-800 shadow-2xs">
           <Sprout className="h-3.5 w-3.5 text-emerald-700" />
           {batch.cropName || "Crop"}
@@ -91,6 +120,5 @@ function BatchGridCard({ batch }) {
     </article>
   );
 }
-
 
 export default BatchGridCard;
