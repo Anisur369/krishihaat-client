@@ -22,7 +22,7 @@ Seed the local database with `node scripts/seed-demo.mjs` (see [Demo Data & Seed
 
 | Role | Email | Password | Notes |
 | --- | --- | --- | --- |
-| Admin | `admin.mama@gmail.com` | `Admin@1234` | Promoted directly in MongoDB (`role: "admin"`); sign-up can never self-assign the admin role |
+| Admin | `admin.mama@gmail.com` | `asdfasdfA12` | Promoted directly in MongoDB (`role: "admin"`); sign-up can never self-assign the admin role |
 | Operator (verified) | `operator1@krishihaat.bd` | `Operator@1234` | Barind Mango Growers, Rajshahi |
 | Operator (verified) | `operator2@krishihaat.bd` | `Operator@1234` | North Bengal Orchard Co-op, Chapainawabganj |
 | Operator (pending) | `pending.operator@krishihaat.bd` | `Operator@1234` | Waiting for admin verification |
