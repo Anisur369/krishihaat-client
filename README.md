@@ -12,6 +12,7 @@ The client is a Next.js 16 application (App Router, Tailwind CSS v4, Better Auth
 
 ## Live URL
 
+- Local development: <https://krishihaat-woad.vercel.app>
 - Local development: <http://localhost:3000>
 - Production: _add your deployed Vercel URL here after deployment_
 
