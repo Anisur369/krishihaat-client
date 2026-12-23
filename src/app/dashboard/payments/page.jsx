@@ -8,7 +8,6 @@ import useAuth from "@/hooks/useAuth";
 export default function DashboardPaymentsRedirectPage() {
   const { user, role, isPending, dashboardPath } = useAuth();
   const router = useRouter();
-  console.log(role);
 
   useEffect(() => {
     if (isPending) return;
