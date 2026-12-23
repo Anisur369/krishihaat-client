@@ -101,7 +101,7 @@ BETTER_AUTH_GOOGLE_CLIENT_ID=...
 BETTER_AUTH_GOOGLE_CLIENT_SECRET=...
 BETTER_AUTH_GITHUB_CLIENT_ID=...
 BETTER_AUTH_GITHUB_CLIENT_SECRET=...
-NEXT_PUBLIC_API_URL=http://localhost:5000   # optional; defaults to http://localhost:5000
+NEXT_PUBLIC_API_URL=https://krishihaat-server-azure.vercel.app   # optional; defaults to the deployed Express API
 NEXT_PUBLIC_IMGBB_API_KEY=...               # optional; enables profile photo uploads at registration
 RESEND_API_KEY=...                          # optional; sends password-reset emails via Resend
 EMAIL_FROM=KrishiHaat <onboarding@resend.dev>  # optional; sender for reset emails
@@ -121,7 +121,8 @@ JWT_SECRET=...                 # optional HS256 fallback only when no JWKS URL i
 GEMINI_API_KEY=...             # required for the Harvest Assistant
 GEMINI_MODEL=gemini-2.5-flash  # optional
 SERVER_URL=http://localhost:5000          # optional; SSLCommerz callback base
-CLIENT_URL=http://localhost:3000          # optional; redirect base after payment
+CLIENT_URL=http://localhost:3000          # optional; redirect base after payment (also auto-allowed by CORS)
+CORS_ORIGINS=http://localhost:3000        # optional comma-separated allowed browser origins (CLIENT_URL is always added)
 SSLCOMMERZ_STORE_ID=...                   # omit to enable local Demo Payment on /payment/[orderId]
 SSLCOMMERZ_STORE_PASS=...
 SSLCOMMERZ_SANDBOX=true                   # true = sandbox gateway, false = live
@@ -129,7 +130,13 @@ SSLCOMMERZ_SANDBOX=true                   # true = sandbox gateway, false = live
 
 Never expose `GEMINI_API_KEY` or other server secrets to the client.
 
-**Origin / deployment note:** `BETTER_AUTH_URL` is the public origin of the **Next.js client** where Better Auth lives — do not set it to the Express API URL or sign-up/login fails with `Invalid origin`. In local development, `http://localhost:3000` and `http://127.0.0.1:3000` are always trusted automatically; add any deployed/preview frontend origins to `BETTER_AUTH_TRUSTED_ORIGINS` if they differ from `BETTER_AUTH_URL`. On Vercel, set the client and server `BETTER_AUTH_URL` values to the same deployed client origin, and set `NEXT_PUBLIC_API_URL` on the client to the deployed Express API URL.
+**Origin / deployment note:** `BETTER_AUTH_URL` is the public origin of the **Next.js client** where Better Auth lives — do not set it to the Express API URL or sign-up/login fails with `Invalid origin`. In local development, `http://localhost:3000` and `http://127.0.0.1:3000` are always trusted automatically; add any deployed/preview frontend origins to `BETTER_AUTH_TRUSTED_ORIGINS` if they differ from `BETTER_AUTH_URL`.
+
+**Deploying to Vercel:**
+- `.env` / `.env.local` are git-ignored and are **not uploaded** with deployments. Set environment variables in each Vercel project (Production and Preview) and redeploy — changing env vars does not update an existing deployment.
+- Client project: `BETTER_AUTH_SECRET`, `BETTER_AUTH_DB_URL` (same MongoDB database as the server), `BETTER_AUTH_URL=https://<client-domain>`, `NEXT_PUBLIC_API_URL=https://<express-api-domain>`, plus OAuth IDs/secrets. Google redirect URI: `https://<client-domain>/api/auth/callback/google`.
+- Server project: `BETTER_AUTH_URL=https://<client-domain>` (must match the client origin so JWKS and token `iss`/`aud` verification align), `BETTER_AUTH_DB_URL`, `CLIENT_URL=https://<client-domain>`, `CORS_ORIGINS=https://<client-domain>,http://localhost:3000` (add other frontend origins comma-separated), and `SERVER_URL=https://<express-api-domain>`. The server accepts token `iss`/`aud` values from its auth base, CORS origins and `BETTER_AUTH_TRUSTED_ORIGINS`; because local and deployed Better Auth instances share the same JWKS key, local dev at `http://localhost:3000` can call the deployed API when `http://localhost:3000` is in `CORS_ORIGINS`.
+- Code fallback: on Vercel, if `BETTER_AUTH_URL` is missing or still points at `localhost`, Better Auth derives `baseURL` from Vercel's `VERCEL_PROJECT_PRODUCTION_URL`/`VERCEL_URL` and trusts those origins automatically; the server falls back to `CLIENT_URL`/`BETTER_AUTH_URL` and always appends it to CORS origins. Local dev keeps `http://localhost:3000` and `http://127.0.0.1:3000`.
 
 ## Getting Started
 

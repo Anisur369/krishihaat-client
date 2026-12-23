@@ -137,23 +137,64 @@ async function sendResetPasswordEmail({ user, url }) {
   }
 }
 
+function toOrigin(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  try {
+    return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).origin;
+  } catch {
+    return "";
+  }
+}
+
+const isLocalOrigin = (origin) =>
+  /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin || "");
+
+const envAuthOrigin = toOrigin(process.env.BETTER_AUTH_URL);
+const vercelProductionOrigin = toOrigin(process.env.VERCEL_PROJECT_PRODUCTION_URL);
+const vercelDeploymentOrigin = toOrigin(process.env.VERCEL_URL);
+const isVercel = Boolean(process.env.VERCEL);
+
+// Vercel does not ship local .env files. If BETTER_AUTH_URL was copied from
+// local dev (http://localhost:3000) or is missing, derive the public origin
+// from Vercel's system environment so production/preview deployments work.
+const deployedVercelOrigin =
+  process.env.VERCEL_ENV === "preview"
+    ? vercelDeploymentOrigin || vercelProductionOrigin
+    : vercelProductionOrigin || vercelDeploymentOrigin;
+
+const baseURL =
+  envAuthOrigin && !(isVercel && isLocalOrigin(envAuthOrigin))
+    ? envAuthOrigin
+    : deployedVercelOrigin || envAuthOrigin || "http://localhost:3000";
+
 // Extra frontend origins (comma-separated) allowed to call Better Auth, e.g.
 // preview/deployed client URLs alongside BETTER_AUTH_URL. In local development
 // always allow localhost/127.0.0.1 so the app works even if BETTER_AUTH_URL is
 // configured for a deployed host.
 const extraTrustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS || "")
   .split(",")
-  .map((origin) => origin.trim())
+  .map(toOrigin)
   .filter(Boolean);
 const devTrustedOrigins =
   process.env.NODE_ENV === "production"
     ? []
-    : ["http://localhost:3000", "http://127.0.0.1:3000", "https://krishihaat-woad.vercel.app"];
+    : ["http://localhost:3000", "http://127.0.0.1:3000"];
 const trustedOrigins = [
-  ...new Set([...extraTrustedOrigins, ...devTrustedOrigins]),
+  ...new Set(
+    [
+      baseURL,
+      isVercel && isLocalOrigin(envAuthOrigin) ? "" : envAuthOrigin,
+      vercelProductionOrigin,
+      vercelDeploymentOrigin,
+      ...extraTrustedOrigins,
+      ...devTrustedOrigins,
+    ].filter(Boolean)
+  ),
 ];
 
 export const auth = betterAuth({
+  baseURL,
   trustedOrigins,
   emailAndPassword: {
     enabled: true,
