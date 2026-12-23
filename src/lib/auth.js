@@ -137,7 +137,24 @@ async function sendResetPasswordEmail({ user, url }) {
   }
 }
 
+// Extra frontend origins (comma-separated) allowed to call Better Auth, e.g.
+// preview/deployed client URLs alongside BETTER_AUTH_URL. In local development
+// always allow localhost/127.0.0.1 so the app works even if BETTER_AUTH_URL is
+// configured for a deployed host.
+const extraTrustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+const devTrustedOrigins =
+  process.env.NODE_ENV === "production"
+    ? []
+    : ["http://localhost:3000", "http://127.0.0.1:3000"];
+const trustedOrigins = [
+  ...new Set([...extraTrustedOrigins, ...devTrustedOrigins]),
+];
+
 export const auth = betterAuth({
+  trustedOrigins,
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 6,

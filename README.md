@@ -94,7 +94,8 @@ Roles are `admin`, `operator` (needs admin verification before publishing batche
 
 ```env
 BETTER_AUTH_SECRET=...
-BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_URL=http://localhost:3000        # URL of THIS Next.js app (Better Auth host), not the Express API
+BETTER_AUTH_TRUSTED_ORIGINS=...              # optional comma-separated extra frontend origins (e.g. deployed/preview URLs)
 BETTER_AUTH_DB_URL=mongodb://...
 BETTER_AUTH_GOOGLE_CLIENT_ID=...
 BETTER_AUTH_GOOGLE_CLIENT_SECRET=...
@@ -114,7 +115,7 @@ EMAIL_FROM=KrishiHaat <onboarding@resend.dev>  # optional; sender for reset emai
 PORT=5000
 BETTER_AUTH_DB_URL=mongodb://...
 BETTER_AUTH_SECRET=...
-BETTER_AUTH_URL=http://localhost:3000     # used to verify EdDSA tokens via <url>/api/auth/jwks
+BETTER_AUTH_URL=http://localhost:3000     # must match the client origin; used for JWKS + token iss/aud verification
 BETTER_AUTH_JWKS_URL=...                  # optional explicit JWKS URL (defaults to <BETTER_AUTH_URL>/api/auth/jwks)
 JWT_SECRET=...                 # optional HS256 fallback only when no JWKS URL is configured
 GEMINI_API_KEY=...             # required for the Harvest Assistant
@@ -127,6 +128,8 @@ SSLCOMMERZ_SANDBOX=true                   # true = sandbox gateway, false = live
 ```
 
 Never expose `GEMINI_API_KEY` or other server secrets to the client.
+
+**Origin / deployment note:** `BETTER_AUTH_URL` is the public origin of the **Next.js client** where Better Auth lives — do not set it to the Express API URL or sign-up/login fails with `Invalid origin`. In local development, `http://localhost:3000` and `http://127.0.0.1:3000` are always trusted automatically; add any deployed/preview frontend origins to `BETTER_AUTH_TRUSTED_ORIGINS` if they differ from `BETTER_AUTH_URL`. On Vercel, set the client and server `BETTER_AUTH_URL` values to the same deployed client origin, and set `NEXT_PUBLIC_API_URL` on the client to the deployed Express API URL.
 
 ## Getting Started
 
