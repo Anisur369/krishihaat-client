@@ -148,7 +148,7 @@ const extraTrustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS || "")
 const devTrustedOrigins =
   process.env.NODE_ENV === "production"
     ? []
-    : ["http://localhost:3000", "http://127.0.0.1:3000"];
+    : ["http://localhost:3000", "http://127.0.0.1:3000", "https://krishihaat-woad.vercel.app"];
 const trustedOrigins = [
   ...new Set([...extraTrustedOrigins, ...devTrustedOrigins]),
 ];
