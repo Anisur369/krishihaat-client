@@ -73,6 +73,7 @@ function ProfileForm({ user }) {
       district: form.district,
       address: form.address.trim(),
     };
+    console.log(payload);
     if (isOperator) payload.farmName = form.farmName.trim();
 
     setSaving(true);
